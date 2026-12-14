@@ -1,5 +1,4 @@
-# Developing-a-Neural-Network-Classification-Model
-Developing a Neural Network classification model. 
+# Developing a Neural Network Classification Model
 
 ## AIM
 To develop a neural network classification model for the given dataset.
@@ -11,12 +10,12 @@ In their existing market, the sales team has classified all customers into 4 seg
 
 You are required to help the manager to predict the right group of the new customers.
 
-Neural Network Model
+## Neural Network Model
 Include the neural network model diagram.
 
 ## DESIGN STEPS
 ### STEP 1:
-Load and Preprocess the Dataset:
+Write your own stepsLoad and Preprocess the Dataset:
 
 Import the required libraries, load the dataset, handle missing values, encode categorical variables, and normalize the features.
 
@@ -37,137 +36,142 @@ Compile the model using the Adam optimizer and categorical cross-entropy loss fu
 
 ### STEP 5:
 Evaluate and Predict:
-Evaluate the model on the test dataset, measure its accuracy, and use it to predict the customer segment (A, B, C, or D) for new customers.
 
-## PROGRAM:
-```
+Evaluate the model on the test dataset, measure its accuracy, and use it to predict the customer segment (A, B, C, or D) for new customers 
+
+
+
+
+
+## PROGRAM
+
+### Name: MANIKANDAN K
+
+### Register Number:212224230150
+
+```python
 import torch
 import torch.nn as nn
 import torch.optim as optim
 import torch.nn.functional as F
-from sklearn.preprocessing import LabelEncoder,StandardScaler
+import seaborn as sns
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score,confusion_matrix,classification_report
-from torch.utils.data import TensorDataset,DataLoader
+from sklearn.metrics import accuracy_score,confusion_matrix, classification_report
+from sklearn.preprocessing import StandardScaler, LabelEncoder
+from torch.utils.data import TensorDataset, DataLoader
 import pandas as pd
-import numpy as np
 import matplotlib.pyplot as plt
-```
-```
-df=pd.read_csv("C:\\Time series\\DL\\customers.csv")
-df
-```
-```
-df=df.drop(columns=["ID"])
-df
-```
-```
-df.columns
-df.fillna({"Work_Experience":0,"Family_Size":df["Family_Size"].median()},inplace=True)
-df
-```
-```
-cat_columns=['Gender','Ever_Married', 'Graduated', 'Profession',
-    'Spending_Score', 'Var_1']
-for col in cat_columns:
-    df[col]=LabelEncoder().fit_transform(df[col])
-lbe=LabelEncoder()
-df["Segmentation"]=lbe.fit_transform(df["Segmentation"])
-df
-```
-```
-x=df.drop(columns="Segmentation")
-y=df["Segmentation"].values
-xt,xst,yt,yst=train_test_split(x,y,test_size=0.2,random_state=42)
-scaler=StandardScaler()
-xt=scaler.fit_transform(xt)
-xst=scaler.transform(xst)
-xt=torch.FloatTensor(xt)
-xst=torch.FloatTensor(xst)
-yt=torch.FloatTensor(yt)
-yst=torch.FloatTensor(yst)
-tr=TensorDataset(xt,yt)
-tst=TensorDataset(xst,yst)
-trl=DataLoader(tr,batch_size=16,shuffle=True)
-tstl=DataLoader(tst,batch_size=16)
-class classifier1(nn.Module):
-    def __init__(self,input_size):
-        super().__init__()
-        self.l1=nn.Linear(input_size,32)
-        self.l2=nn.Linear(32,16)
-        self.l3=nn.Linear(16,8)
-        self.l4=nn.Linear(8,4)
-    def forward(self,x):
-        x=F.relu(self.l1(x))
-        x=F.relu(self.l2(x))
-        x=F.relu(self.l3(x))
-        x=self.l4(x)
-        return x
-```
-```
 
-model=classifier1(input_size=xt.shape[1])
-criterion=nn.CrossEntropyLoss()
-op=optim.Adam(model.parameters(),lr=0.001)
-epochs=100
+df = pd.read_csv("customers.csv")
+df
+
+df.drop(columns = ['ID'], inplace = True)
+df
+
+df.fillna({'Work_Experience' : 0, 'Family_Size': df['Family_Size'].median()}, inplace = True)
+
+df.columns
+
+cat_cols = ['Gender', 'Ever_Married', 'Graduated', 'Profession', 'Spending_Score', 'Var_1','Segmentation']
+for  col in cat_cols:
+    df[col] = LabelEncoder().fit_transform(df[col])
+df
+
+x = df.drop(columns = ['Segmentation'])
+y = df['Segmentation'].values
+xt,xst,yt,yts = train_test_split(x,y,test_size = 0.2, random_state = 42)
+
+scaler1 = StandardScaler()
+scaler2 = StandardScaler()
+xt = scaler1.fit_transform(xt)
+xst = scaler2.fit_transform(xst)
+
+xt = torch.FloatTensor(xt)
+xst = torch.FloatTensor(xst)
+yt = torch.FloatTensor(yt)
+yst = torch.FloatTensor(yts)
+
+train = TensorDataset(xt, yt)
+test = TensorDataset(xst,yst)
+trl = DataLoader(train,batch_size=16,shuffle = True)
+tsl = DataLoader(test,batch_size = 16)
+
+class classification_model(nn.Module):
+    def __init__(self, input_size):
+        super().__init__()
+        self.l1 = nn.Linear(input_size, 32)
+        self.l2 = nn.Linear(32, 16)
+        self.l3 = nn.Linear(16, 8)
+        self.l4 = nn.Linear(8, 4)
+
+    def forward(self, x):
+        x = F.relu(self.l1(x))
+        x = F.relu(self.l2(x))
+        x = F.relu(self.l3(x))
+        x = self.l4(x)
+        return x
+
+         
+model = classification_model(xt.shape[1])
+criterion = nn.CrossEntropyLoss()
+op = optim.Adam(model.parameters(), lr = 0.001)
+
+epochs = 100
 for i in range(epochs):
     for a,b in trl:
-        op.zero_grad()
-        pred=model(a)
-        loss=criterion(pred,b.long())
+        pred = model(a)
+        loss = criterion(pred,b.long())
         loss.backward()
         op.step()
-    if i%10==0:
-        print(f"Loss:{i}/{epochs}",loss.item())
+        if i % 10 == 0:
+            print(f"Loss {i + 1} / e Loss: {loss.item()}")
 
-
-pre=[]
-act=[]
+act = []
+pre = []
 with torch.no_grad():
-    output=model(xst)
-    _,predicted=torch.max(output,1)
-    pre.extend(predicted.numpy())
-    act.extend(yst.numpy())
-    
-```
-```
-accuracy=accuracy_score(act,pre)
-conf_matrix=confusion_matrix(act,pre)
-cl_report=classification_report(act,pre,target_names=['A','B','C','D'])
-print("Accuracy:",accuracy)
-print("confusion_matrix:\n",conf_matrix)
-print("classification_report:\n",cl_report)
-```
-```
+    for a,b in tsl:
+        pred = model(a)
+        _,output = torch.max(pred,1)
+        pre.extend(output.numpy())
+        act.extend(b.numpy())
 
-import seaborn as sns
-import matplotlib.pyplot as plt
-xl=['A','B','C','D']
-sns.heatmap(conf_matrix, annot=True, cmap='Blues', xticklabels=xl, yticklabels=xl,fmt='g')
+accuracy = accuracy_score(act,pre)
+conf_matrix = confusion_matrix(act,pre)
+class_report = classification_report(act,pre,target_names = ['A','B','C','D'])
+print("Accuracy = ",accuracy)
+print("Confusion Matrix = \n",conf_matrix)
+print("Classification Report = \n",class_report)
+
+sns.heatmap(conf_matrix,annot = True,fmt = 'd', cmap = 'Blues', xticklabels = ['A','B','C','D'], yticklabels = ['A','B','C','D'])
 plt.xlabel("Predicted Labels")
-plt.ylabel("True Labels")
+plt.ylabel("Actual Labels")
 plt.title("Confusion Matrix")
-plt.show()
-# Prediction for a sample input
-sample_input = xst[12].clone().unsqueeze(0).to(torch.float32)
 
-with torch.no_grad():
-    output = model(sample_input)
-    predicted_class_index = torch.argmax(output[0]).item()
-    predicted_class_label = lbe.inverse_transform([predicted_class_index])[0]
-print(f"Predicted class for sample input: {predicted_class_label}")
-print(f"Actual class for sample input: {lbe.inverse_transform([int(yst[12].item())])[0]}")
 ```
-## OUTPUT:
 
-<img width="1078" height="503" alt="image" src="https://github.com/user-attachments/assets/c305a0ba-abfd-4ac3-8683-9a5561f7746c" />
-
-<img width="594" height="468" alt="image" src="https://github.com/user-attachments/assets/aa3743b8-1267-4b5f-bb1a-56e149d5526f" />
-
-<img width="514" height="404" alt="image" src="https://github.com/user-attachments/assets/0acfdb97-6d30-4c8b-98e7-aa4fb94ae314" /> <br>
+### Dataset Information
+<img width="942" height="291" alt="image" src="https://github.com/user-attachments/assets/6597889d-7b2c-40ca-8072-23ad2ce6affe" />
 
 
-<img width="325" height="53" alt="image" src="https://github.com/user-attachments/assets/17041433-1fc0-4314-812e-d95d8cb48646" />
+### OUTPUT
+### Accuracy Score
+<img width="310" height="36" alt="image" src="https://github.com/user-attachments/assets/bb8f5c22-a33d-4d30-9fb0-b549e08d7601" />
 
-## RESULT:
-This program has been executed successfully.
+
+## Confusion Matrix
+
+<img width="216" height="118" alt="image" src="https://github.com/user-attachments/assets/79c41c92-6a90-4c08-bc95-beba7d428109" />
+
+
+## Classification Report
+
+<img width="587" height="267" alt="image" src="https://github.com/user-attachments/assets/2d65d90d-8cf9-4db2-93e7-103522d11f07" />
+
+
+### heat map of confusion matrix
+
+<img width="732" height="613" alt="image" src="https://github.com/user-attachments/assets/48f46354-94ee-4979-8de2-d8fd6d0c22f9" />
+
+
+## RESULT
+The program has been executed successfully.
